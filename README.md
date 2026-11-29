@@ -326,6 +326,12 @@ $  jira issue create -tStory -s"Epic during creation" -PEPIC-42
 
 You can use a `--custom` flag to set custom fields while creating the issue. See [this post](https://github.com/ankitpokhrel/jira-cli/discussions/346) for more details.
 
+For arbitrary fields, including system fields whose values are objects, pass raw JSON keyed by field id or key with `--custom-json`:
+
+```sh
+$ jira issue create -tBug -s"New Bug" --custom-json '{"security":{"id":"12110"}}'
+```
+
 The command supports both [GitHub-flavored](https://github.github.com/gfm/)
 and [Jira-flavored](https://jira.atlassian.com/secure/WikiRendererHelpAction.jspa?section=all) Markdown for writing
 description. You can load pre-defined templates using `--template` flag.

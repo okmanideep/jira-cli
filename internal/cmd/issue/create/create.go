@@ -31,6 +31,9 @@ $ jira issue create -pPRJ -tBug -yHigh -s"New Bug" -b$'Bug description\n\nSome m
 # See https://github.com/ankitpokhrel/jira-cli/discussions/346
 $ jira issue create -tStory -s"Issue with custom fields" --custom story-points=3
 
+# Create issue and set arbitrary fields from JSON
+$ jira issue create -tBug -s"New Bug" --custom-json '{"security":{"id":"12110"}}'
+
 # Load description from template file
 $ jira issue create --template /path/to/template.tmpl
 
@@ -123,6 +126,7 @@ func create(cmd *cobra.Command, _ []string) {
 			AffectsVersions:  params.AffectsVersions,
 			OriginalEstimate: params.OriginalEstimate,
 			CustomFields:     params.CustomFields,
+			CustomFieldsJSON: params.CustomFieldsJSON,
 			EpicField:        viper.GetString("epic.link"),
 		}
 		cr.ForProjectType(projectType)
@@ -370,6 +374,12 @@ func parseFlags(flags query.FlagParser) *cmdcommon.CreateParams {
 	custom, err := flags.GetStringToString("custom")
 	cmdutil.ExitIfError(err)
 
+	customJSON, err := flags.GetString("custom-json")
+	cmdutil.ExitIfError(err)
+
+	customFieldsJSON, err := cmdcommon.ParseCustomFieldsJSON(customJSON)
+	cmdutil.ExitIfError(err)
+
 	template, err := flags.GetString("template")
 	cmdutil.ExitIfError(err)
 
@@ -393,6 +403,7 @@ func parseFlags(flags query.FlagParser) *cmdcommon.CreateParams {
 		AffectsVersions:  affectsVersions,
 		OriginalEstimate: originalEstimate,
 		CustomFields:     custom,
+		CustomFieldsJSON: customFieldsJSON,
 		Template:         template,
 		NoInput:          noInput,
 		Debug:            debug,

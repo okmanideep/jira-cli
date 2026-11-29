@@ -45,6 +45,8 @@ type CreateRequest struct {
 	// CustomFields holds all custom fields passed
 	// while creating an issue.
 	CustomFields map[string]string
+	// CustomFieldsJSON holds raw field values keyed by field id or key.
+	CustomFieldsJSON map[string]json.RawMessage
 
 	projectType            string
 	installationType       string
@@ -223,8 +225,21 @@ func (*Client) getRequestData(req *CreateRequest) *createRequest {
 	}
 
 	constructCustomFields(req.CustomFields, req.configuredCustomFields, &data)
+	mergeCustomFieldsJSON(req.CustomFieldsJSON, &data)
 
 	return &data
+}
+
+func mergeCustomFieldsJSON(fields map[string]json.RawMessage, data *createRequest) {
+	if len(fields) == 0 {
+		return
+	}
+	if data.Fields.M.customFields == nil {
+		data.Fields.M.customFields = make(customField)
+	}
+	for key, val := range fields {
+		data.Fields.M.customFields[key] = val
+	}
 }
 
 func constructCustomFields(fields map[string]string, configuredFields []IssueTypeField, data *createRequest) {

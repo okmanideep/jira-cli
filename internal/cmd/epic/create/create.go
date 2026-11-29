@@ -98,19 +98,20 @@ func create(cmd *cobra.Command, _ []string) {
 		defer s.Stop()
 
 		cr := jira.CreateRequest{
-			Project:         project,
-			IssueType:       jira.IssueTypeEpic,
-			Summary:         params.Summary,
-			Body:            params.Body,
-			Reporter:        params.Reporter,
-			Assignee:        params.Assignee,
-			Priority:        params.Priority,
-			Labels:          params.Labels,
-			Components:      params.Components,
-			FixVersions:     params.FixVersions,
-			AffectsVersions: params.AffectsVersions,
-			CustomFields:    params.CustomFields,
-			EpicField:       viper.GetString("epic.name"),
+			Project:          project,
+			IssueType:        jira.IssueTypeEpic,
+			Summary:          params.Summary,
+			Body:             params.Body,
+			Reporter:         params.Reporter,
+			Assignee:         params.Assignee,
+			Priority:         params.Priority,
+			Labels:           params.Labels,
+			Components:       params.Components,
+			FixVersions:      params.FixVersions,
+			AffectsVersions:  params.AffectsVersions,
+			CustomFields:     params.CustomFields,
+			CustomFieldsJSON: params.CustomFieldsJSON,
+			EpicField:        viper.GetString("epic.name"),
 		}
 		if projectType != jira.ProjectTypeNextGen {
 			cr.Name = params.Name
@@ -238,6 +239,12 @@ func parseFlags(flags query.FlagParser) *cmdcommon.CreateParams {
 	custom, err := flags.GetStringToString("custom")
 	cmdutil.ExitIfError(err)
 
+	customJSON, err := flags.GetString("custom-json")
+	cmdutil.ExitIfError(err)
+
+	customFieldsJSON, err := cmdcommon.ParseCustomFieldsJSON(customJSON)
+	cmdutil.ExitIfError(err)
+
 	template, err := flags.GetString("template")
 	cmdutil.ExitIfError(err)
 
@@ -248,19 +255,20 @@ func parseFlags(flags query.FlagParser) *cmdcommon.CreateParams {
 	cmdutil.ExitIfError(err)
 
 	return &cmdcommon.CreateParams{
-		Name:            name,
-		Summary:         summary,
-		Body:            body,
-		Priority:        priority,
-		Reporter:        reporter,
-		Assignee:        assignee,
-		Labels:          labels,
-		Components:      components,
-		FixVersions:     fixVersions,
-		AffectsVersions: affectsVersions,
-		CustomFields:    custom,
-		Template:        template,
-		NoInput:         noInput,
-		Debug:           debug,
+		Name:             name,
+		Summary:          summary,
+		Body:             body,
+		Priority:         priority,
+		Reporter:         reporter,
+		Assignee:         assignee,
+		Labels:           labels,
+		Components:       components,
+		FixVersions:      fixVersions,
+		AffectsVersions:  affectsVersions,
+		CustomFields:     custom,
+		CustomFieldsJSON: customFieldsJSON,
+		Template:         template,
+		NoInput:          noInput,
+		Debug:            debug,
 	}
 }

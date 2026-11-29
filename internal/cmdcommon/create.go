@@ -1,6 +1,8 @@
 package cmdcommon
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
 
 	"github.com/AlecAivazis/survey/v2"
@@ -37,6 +39,7 @@ type CreateParams struct {
 	AffectsVersions  []string
 	OriginalEstimate string
 	CustomFields     map[string]string
+	CustomFieldsJSON map[string]json.RawMessage
 	Template         string
 	NoInput          bool
 	Debug            bool
@@ -66,6 +69,7 @@ And, this field is mandatory when creating a sub-task.`)
 	cmd.Flags().StringArray("affects-version", []string{}, "Release info (affectsVersions)")
 	cmd.Flags().StringP("original-estimate", "e", "", prefix+" Original estimate")
 	cmd.Flags().StringToString("custom", custom, "Set custom fields")
+	cmd.Flags().String("custom-json", "", "Set fields from a JSON object keyed by field id or key")
 	cmd.Flags().StringP("template", "T", "", "Path to a file to read body/description from")
 	cmd.Flags().Bool("web", false, "Open in web browser after successful creation")
 	cmd.Flags().Bool("no-input", false, "Disable prompt for non-required fields")
@@ -237,6 +241,23 @@ func GetConfiguredCustomFields() ([]jira.IssueTypeField, error) {
 	}
 
 	return configuredFields, nil
+}
+
+// ParseCustomFieldsJSON parses raw field values from a JSON object keyed by field id or key.
+func ParseCustomFieldsJSON(value string) (map[string]json.RawMessage, error) {
+	if strings.TrimSpace(value) == "" {
+		return nil, nil
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(value), &fields); err != nil {
+		return nil, fmt.Errorf("custom fields JSON must be an object keyed by field id or key: %w", err)
+	}
+	if fields == nil {
+		return nil, fmt.Errorf("custom fields JSON must be an object keyed by field id or key")
+	}
+
+	return fields, nil
 }
 
 // ValidateCustomFields validates custom fields.
